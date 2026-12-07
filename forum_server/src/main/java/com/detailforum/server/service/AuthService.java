@@ -112,18 +112,19 @@ public class AuthService {
             throw new ApplicationUnauthorizedException("이메일 인증이 완료되지 않았습니다. 이메일을 확인해주세요.");
         }
 
-        // 4) 토큰 생성
-        String accessToken  = tokenProvider.createAccessToken(username);
-        String refreshToken = tokenProvider.createRefreshToken(username);
+        return issueTokens(user);
+    }
 
-        // 5) 신규 RT 저장
-        RefreshToken rt = RefreshToken.builder()
+    /** 확인이 끝난 사용자에게 토큰을 준다 (비밀번호 로그인과 GitHub 로그인이 같이 쓴다) */
+    @Transactional
+    public LoginResponseDTO issueTokens(Users user) {
+        String accessToken  = tokenProvider.createAccessToken(user.getUsername());
+        String refreshToken = tokenProvider.createRefreshToken(user.getUsername());
+        refreshTokenRepository.save(RefreshToken.builder()
                 .refreshToken(refreshToken)
                 .expiryDateTime(LocalDateTime.now().plusDays(7))
                 .userId(user.getId())
-                .build();
-        refreshTokenRepository.save(rt);
-
+                .build());
         return new LoginResponseDTO(accessToken, refreshToken);
     }
 
@@ -318,14 +319,12 @@ public class AuthService {
         authRepository.save(user);
     }
 
-    /** ✅ 이메일 인증 메일 재발송 */
+    /** ✅ 이메일 인증 메일 재발송. 가입·인증 여부를 드러내지 않도록 보낼 대상이 아니면 조용히 끝낸다. */
     @Transactional
     public void resendVerificationEmail(String email) {
-        Users user = authRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("해당 이메일로 가입된 계정을 찾을 수 없습니다."));
-
-        if (user.isEmailVerified()) {
-            throw new IllegalArgumentException("이미 인증된 이메일입니다.");
+        Users user = authRepository.findByEmail(email).orElse(null);
+        if (user == null || user.isDeleted() || user.isEmailVerified()) {
+            return;
         }
 
         // 새 인증 토큰 생성
@@ -338,7 +337,6 @@ public class AuthService {
     }
 
     /** ✅ 비밀번호 재설정 메일 발송. 가입 여부를 드러내지 않도록 없는 이메일도 조용히 끝낸다. */
-    // shortcut: 요청 횟수 제한 없음, 같은 주소로 반복 요청이 들어오면 IP/이메일별 제한을 추가한다.
     @Transactional
     public void requestPasswordReset(String email) {
         Users user = authRepository.findByEmail(email).orElse(null);

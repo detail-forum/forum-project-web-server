@@ -19,7 +19,7 @@ export default function Footer() {
           <div>
             <h3 className="text-lg font-semibold text-gray-900 mb-4">서비스 정보</h3>
             <p className="text-sm text-gray-600 mb-4">
-              개발자들을 위한 SNS 서비스
+              개발자들의 모각코·토론 커뮤니티
             </p>
             <div className="flex items-center gap-2 text-sm text-gray-500">
               <span>Powered by</span>

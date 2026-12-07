@@ -29,6 +29,8 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     Page<Post> findAllByUserIdAndIsDeletedFalseOrderByCreatedTimeDesc(Long userId, Pageable pageable);
 
+    List<Post> findByUser_IdAndIsDeletedFalseAndCreatedTimeAfterOrderByCreatedTimeDesc(Long userId, LocalDateTime since);
+
     Page<Post> findAllByUserIdAndIsDeletedFalseOrderByViewsDesc(Long userId, Pageable pageable);
 
     // 좋아요 순서로 정렬 (서브쿼리 사용)

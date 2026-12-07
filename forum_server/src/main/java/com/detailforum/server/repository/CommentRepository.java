@@ -33,4 +33,8 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     Page<Comment> searchForAdmin(@Param("keyword") String keyword, Pageable pageable);
 
     long countByIsDeletedFalse();
+
+    long countByPostIdAndIsDeletedFalse(Long postId);
+
+    long countByGroupPostIdAndIsDeletedFalse(Long groupPostId);
 }

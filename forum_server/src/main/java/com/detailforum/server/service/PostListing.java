@@ -3,6 +3,7 @@ package com.detailforum.server.service;
 import com.detailforum.server.dto.PostListDTO;
 import com.detailforum.server.entity.GroupPost;
 import com.detailforum.server.entity.Post;
+import com.detailforum.server.repository.CommentRepository;
 import com.detailforum.server.repository.GroupPostTagRepository;
 import com.detailforum.server.repository.PostLikeRepository;
 import com.detailforum.server.repository.PostTagRepository;
@@ -21,7 +22,7 @@ import java.util.function.Supplier;
  * 게시글 목록 항목 만들기와 공통 규칙(정렬, 일반·모임 필터, 페이지 자르기).
  * 글은 posts와 group_posts 두 테이블에 있어서, 목록마다 둘을 합친 뒤 메모리에서 정렬한다.
  */
-// shortcut: 글마다 좋아요 수·태그를 따로 조회하고 전체를 메모리에서 정렬·페이지한다. 글이 수천 개를 넘으면 DB에서 합쳐 페이지하는 쿼리로 바꾼다.
+// shortcut: 글마다 좋아요 수·댓글 수·태그를 따로 조회하고 전체를 메모리에서 정렬·페이지한다. 글이 수천 개를 넘으면 DB에서 합쳐 페이지하는 쿼리로 바꾼다.
 @Component
 @RequiredArgsConstructor
 class PostListing {
@@ -31,6 +32,7 @@ class PostListing {
     private final PostLikeRepository postLikeRepository;
     private final PostTagRepository postTagRepository;
     private final GroupPostTagRepository groupPostTagRepository;
+    private final CommentRepository commentRepository;
 
     /** 수정 시각이 없거나 작성 시각보다 앞서면 작성 시각을 보여준다 */
     static LocalDateTime shownUpdatedTime(LocalDateTime created, LocalDateTime updated) {
@@ -101,6 +103,7 @@ class PostListing {
                 .updateDateTime(shownUpdatedTime(groupPost.getCreatedTime(), groupPost.getUpdatedTime()))
                 .profileImageUrl(groupPost.getProfileImageUrl())
                 .likeCount(postLikeRepository.countByGroupPostId(groupPost.getId()))
+                .commentCount(commentRepository.countByGroupPostIdAndIsDeletedFalse(groupPost.getId()))
                 .tags(tags)
                 .groupId(groupPost.getGroup().getId())
                 .groupName(groupPost.getGroup().getName())
@@ -118,6 +121,7 @@ class PostListing {
                 .updateDateTime(shownUpdatedTime(post.getCreatedTime(), post.getUpdatedTime()))
                 .profileImageUrl(post.getProfileImageUrl())
                 .likeCount(postLikeRepository.countByPostId(post.getId()))
+                .commentCount(commentRepository.countByPostIdAndIsDeletedFalse(post.getId()))
                 .tags(tagsOf(post));
     }
 }

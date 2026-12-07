@@ -45,6 +45,13 @@
         @Column(name = "github_link", length = 500)
         private String githubLink;
 
+        /** GitHub 로그인으로 확인한 계정. 연결하지 않았으면 null (github_link는 사용자가 적는 값이라 본인 확인이 안 된다) */
+        @Column(name = "github_id", unique = true)
+        private Long githubId;
+
+        @Column(name = "github_login", length = 39)
+        private String githubLogin;
+
         @Builder.Default
         @Column(name = "email_verified", nullable = false)
         private boolean emailVerified = false;

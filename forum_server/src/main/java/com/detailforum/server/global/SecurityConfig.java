@@ -68,6 +68,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login", "/auth/refresh",
                                 "/auth/logout", "/auth/resend-verification", "/auth/password-reset/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/auth/verify", "/auth/verify-email").permitAll()
+                        // GitHub 로그인: 연결(link)은 콜백에서 로그인 여부를 직접 확인한다.
+                        .requestMatchers(HttpMethod.GET, "/auth/github/status", "/auth/github/start",
+                                "/auth/github/callback", "/auth/github/signup-info").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/github/signup").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         // 아래 공개 GET 패턴({id})에 걸리지 않도록 '내 것' 조회를 먼저 막는다.
                         .requestMatchers(HttpMethod.GET, "/post/my-post", "/post/my-tags").authenticated()
@@ -81,7 +85,8 @@ public class SecurityConfig {
                                 "/follow/{userId}/status", "/follow/check/{userId}",
                                 "/follow/{userId}/followers", "/follow/{userId}/following",
                                 "/follow/{userId}/followers/count", "/follow/{userId}/following/count",
-                                "/follow/user/{username}").permitAll()
+                                "/follow/user/{username}",
+                                "/sessions", "/group/{groupId}/sessions", "/activities/feed", "/activities/users/{username}", "/activities/users/{username}/timeline").permitAll()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(e -> e

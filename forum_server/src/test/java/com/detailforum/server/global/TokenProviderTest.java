@@ -23,4 +23,11 @@ class TokenProviderTest {
         assertThat(provider.isRefreshToken(refresh)).isTrue();
         assertThat(access).isNotEqualTo(refresh);
     }
+
+    @Test
+    void tokensIssuedInTheSameSecondDiffer() {
+        TokenProvider provider = new TokenProvider("test-secret-key-must-be-at-least-32-bytes");
+        org.assertj.core.api.Assertions.assertThat(provider.createRefreshToken("same"))
+                .isNotEqualTo(provider.createRefreshToken("same"));
+    }
 }

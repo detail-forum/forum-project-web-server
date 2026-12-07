@@ -43,11 +43,19 @@ Forum Project는 개발자 커뮤니티를 위한 현대적인 게시판 플랫�
 
 ## ✨ 주요 기능
 
+### 🧑‍💻 모각코 (모여서 각자 코딩)
+- **모각코 일정**: 모임 관리자가 시간·장소(온라인 링크)·정원을 정해 일정을 연다
+- **참여 신청**: 메인에서 바로 신청하고, 신청하면 그 모임에도 가입된다
+- **메인 화면**: 지금 진행 중인 모각코 → 다가오는 일정 → 내 기록 → 활동 피드 순서로 보여 준다
+- **활동 기록**: 시작할 때 목표, 끝낼 때 결과를 적는다. 혼자 해도, 모각코 일정에서 해도 같은 기록으로 쌓인다
+- **잔디와 연속 기록**: 최근 12주 활동을 GitHub 잔디처럼 보여 준다
+
 ### 📝 게시판 기능
 - **게시글 작성/수정/삭제**: 마크다운 에디터를 통한 풍부한 콘텐츠 작성
 - **이미지 업로드**: 드래그 앤 드롭 및 크기 조절 기능
 - **태그 시스템**: 게시글 분류 및 검색
 - **좋아요 및 댓글**: 사용자 간 상호작용
+- **리스트형 목록**: 분야 태그, 제목, 댓글 수를 한 줄로 보여 준다
 - **조회수 추적**: 인기 게시글 파악
 
 ### 👥 모임(그룹) 기능
@@ -70,7 +78,7 @@ Forum Project는 개발자 커뮤니티를 위한 현대적인 게시판 플랫�
 
 ### 🎨 사용자 인터페이스
 - **반응형 디자인**: 모바일, 태블릿, 데스크톱 지원
-- **다크 모드 준비**: 향후 확장 가능
+- **다크 모드**: 시스템 설정을 따르거나 직접 선택, 전환 때 화면이 천천히 바뀐다
 - **실시간 미리보기**: 마크다운 작성 시 즉시 확인
 - **이미지 크기 조절**: 드래그로 이미지 크기 조정
 
@@ -213,7 +221,7 @@ NEXT_PUBLIC_WS_URL=ws://localhost:8081/ws
 
 ## 📚 API 문서
 
-백엔드 서버 실행 후 Swagger UI에서 API 문서를 확인할 수 있습니다:
+백엔드 서버를 `SWAGGER_ENABLED=true`로 실행하면 Swagger UI에서 API 문서를 확인할 수 있습니다 (기본값은 꺼짐):
 
 ```
 http://localhost:8081/swagger-ui.html
@@ -227,6 +235,33 @@ http://localhost:8081/swagger-ui.html
 - **댓글**: `/api/comment/*`
 - **사용자**: `/api/user/*`
 - **WebSocket**: `/ws`
+
+## 🐙 GitHub 로그인 설정
+
+GitHub로 로그인·가입하고, 연결한 계정의 공개 활동(push·PR)을 타임라인에 보여 줍니다. 설정이 없으면 버튼이 숨습니다.
+
+1. GitHub → Settings → Developer settings → OAuth Apps → New OAuth App
+   - Homepage URL: `https://forum.rjsgud.com`
+   - Authorization callback URL: `https://forum.rjsgud.com/api/auth/github/callback`
+2. 서버 환경 변수로 넣습니다: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (선택: `GITHUB_TOKEN` 으로 조회 한도 증가)
+3. 로컬 시연(`npm run demo`)은 콜백이 `http://localhost:18081/auth/github/callback` 인 앱을 따로 만들어, 같은 이름의 환경 변수를 셸에 두고 실행합니다.
+
+처음 GitHub로 들어온 사람은 아이디(영문·숫자·-·_ 3~30자)와 닉네임을 직접 고른 뒤 가입됩니다. 이미 있는 계정은 설정 → GitHub 계정 연결로 붙입니다.
+
+## 🧪 E2E 테스트
+
+브라우저 → Next.js → Spring 서버 → MySQL, 메일은 Mailpit까지 실제로 띄워서 가입·메일 인증·로그인·글/댓글을 확인합니다. Docker가 필요합니다.
+
+```bash
+cd forum_front
+npx playwright install chromium   # 처음 한 번
+npm run test:e2e                  # 백엔드 컨테이너를 띄우고, 끝나면 지운다
+E2E_KEEP=1 npm run test:e2e       # 실패 원인을 보려고 컨테이너를 남긴다 (Mailpit: http://localhost:18025)
+```
+
+사용 포트: 3100(프론트), 18081(서버), 18025(Mailpit). 설정은 `forum_front/e2e/docker-compose.yml`에 있습니다.
+
+Jenkins에서는 이미지 빌드 뒤 `E2E` 단계가 같은 테스트를 돌리고, 실패하면 배포하지 않습니다. 이때는 Docker 대신 MySQL·Mailpit·백엔드를 한 파드에 띄우고 `E2E_BACKEND=external`로 붙습니다.
 
 ## 🚢 배포
 

@@ -8,7 +8,8 @@ import { groupApi, postApi } from '@/services/api'
 import type { GroupDetailDTO, GroupPostListDTO, GroupChatRoomDTO, GroupMemberDTO, UpdateGroupDTO, PostListDTO } from '@/types/api'
 import Header from '@/components/Header'
 import LoginModal from '@/components/LoginModal'
-import PostCard from '@/components/PostCard'
+import GroupSessions from '@/components/mogakco/GroupSessions'
+import PostListItem, { PostListFrame } from '@/components/PostListItem'
 import { format } from 'date-fns'
 import { ko } from 'date-fns/locale'
 import { getUsernameFromToken } from '@/utils/jwt'
@@ -385,6 +386,15 @@ type TabType = 'intro' | 'posts' | 'chat' | 'manage'
 
         {/* 탭 컨텐츠 */}
         {activeTab === 'intro' && (
+          <GroupSessions
+            groupId={groupId}
+            isAdmin={group.isAdmin}
+            isAuthenticated={isAuthenticated}
+            onRequireLogin={() => setShowLoginModal(true)}
+            onChanged={fetchGroupDetail}
+          />
+        )}
+        {activeTab === 'intro' && (
           <div className="prose max-w-none">
             <h2 className="text-2xl font-bold mb-4">모임 소개</h2>
             <p className="text-gray-700 whitespace-pre-wrap">{group.description || '모임 설명이 없습니다.'}</p>
@@ -489,11 +499,11 @@ type TabType = 'intro' | 'posts' | 'chat' | 'manage'
                 <span className="text-sm">모임 게시글을 작성해보세요!</span>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <PostListFrame>
                 {posts.map((post) => (
-                  <PostCard key={post.id} post={post} />
+                  <PostListItem key={post.id} post={post} />
                 ))}
-              </div>
+              </PostListFrame>
             )}
           </div>
         )}

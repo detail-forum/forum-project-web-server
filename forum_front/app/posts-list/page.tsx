@@ -8,7 +8,7 @@ import type { RootState } from '@/store/store'
 import { postApi, authApi, followApi } from '@/services/api'
 import type { PostListDTO, UserInfoDTO } from '@/types/api'
 import Header from '@/components/Header'
-import PostCard from '@/components/PostCard'
+import PostListItem, { PostListFrame } from '@/components/PostListItem'
 import { PostListSkeleton } from '@/components/SkeletonLoader'
 
 type SortType = 'RESENT' | 'HITS' | 'LIKES'
@@ -360,10 +360,12 @@ function PostsListContent() {
             게시글이 없습니다.
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
-            {posts.map((post) => (
-              <PostCard key={post.id} post={post} />
-            ))}
+          <div className="mb-8">
+            <PostListFrame>
+              {posts.map((post) => (
+                <PostListItem key={post.id} post={post} />
+              ))}
+            </PostListFrame>
           </div>
         )}
 

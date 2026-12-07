@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
-import { useDispatch } from 'react-redux'
+import { useEffect, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import type { RootState } from '@/store/store'
 import { setCredentials } from '@/store/slices/authSlice'
-import { authApi } from '@/services/api'
+import { authApi, gitHubStartUrl } from '@/services/api'
 import { useRouter } from 'next/navigation'
 
 interface LoginModalProps {
@@ -14,6 +15,12 @@ interface LoginModalProps {
 
 export default function LoginModal({ isOpen = true, onClose, onLoginSuccess }: LoginModalProps) {
   const [isLogin, setIsLogin] = useState(true)
+  // GitHub OAuth 앱이 설정돼 있을 때만 버튼을 보여 준다.
+  const [gitHubEnabled, setGitHubEnabled] = useState(false)
+  useEffect(() => {
+    if (!isOpen) return
+    authApi.getGitHubStatus().then((r) => setGitHubEnabled(r.success && r.data.enabled)).catch(() => setGitHubEnabled(false))
+  }, [isOpen])
   const [formData, setFormData] = useState({
     username: '',
     password: '',
@@ -28,6 +35,12 @@ export default function LoginModal({ isOpen = true, onClose, onLoginSuccess }: L
   const [resendSuccess, setResendSuccess] = useState(false)
   const dispatch = useDispatch()
   const router = useRouter()
+  const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated)
+
+  // 새로고침 직후에는 세션 복원(AuthInitializer) 전이라 비로그인으로 보여 페이지가 모달을 연다. 복원되면 닫는다.
+  useEffect(() => {
+    if (isOpen && isAuthenticated) onClose()
+  }, [isOpen, isAuthenticated, onClose])
 
   if (!isOpen) return null
 
@@ -292,6 +305,15 @@ export default function LoginModal({ isOpen = true, onClose, onLoginSuccess }: L
               </button>
             )}
           </form>
+
+          {gitHubEnabled && (
+            <a
+              href={gitHubStartUrl('login')}
+              className="mt-3 w-full py-3 inline-flex items-center justify-center gap-2 bg-gray-900 text-white rounded-lg font-medium hover:bg-gray-700 transition-colors"
+            >
+              GitHub로 {isLogin ? '로그인' : '가입'}
+            </a>
+          )}
 
           <div className="mt-4 text-center">
             <button

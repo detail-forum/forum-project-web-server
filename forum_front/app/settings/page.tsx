@@ -8,6 +8,7 @@ import { authApi, imageUploadApi } from '@/services/api'
 import type { User, UpdateProfile, ChangePassword } from '@/types/api'
 import Header from '@/components/Header'
 import LoginModal from '@/components/LoginModal'
+import GitHubAccount from '@/components/GitHubAccount'
 import ImageCropModal from '@/components/ImageCropModal'
 import Image from 'next/image'
 
@@ -352,6 +353,8 @@ export default function SettingsPage() {
             </button>
           </div>
         </form>
+
+        <GitHubAccount githubLogin={user?.githubLogin ?? null} />
 
         {/* 비밀번호 변경 */}
         <form onSubmit={handleChangePassword} className="bg-white border border-gray-200 rounded-lg p-6 mb-6">

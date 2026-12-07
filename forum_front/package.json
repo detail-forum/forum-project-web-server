@@ -6,7 +6,12 @@
     "dev": "cross-env NODE_TLS_REJECT_UNAUTHORIZED=0 next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:e2e": "playwright test",
+    "demo": "node scripts/demo.mjs",
+    "demo:down": "node scripts/demo.mjs down",
+    "demo:prod": "node scripts/demo.mjs prod",
+    "dev:demo": "next dev -p 3300"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.0.0",
@@ -14,6 +19,7 @@
     "axios": "^1.6.0",
     "date-fns": "^2.30.0",
     "framer-motion": "^10.16.16",
+    "lucide-react": "^1.81.0",
     "next": "^14.0.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
@@ -22,6 +28,7 @@
     "sockjs-client": "^1.6.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@types/node": "^20.8.0",
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",

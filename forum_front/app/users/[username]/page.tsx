@@ -7,7 +7,8 @@ import type { RootState } from '@/store/store'
 import { followApi, userPostApi } from '@/services/api'
 import type { UserInfoDTO, PostListDTO } from '@/types/api'
 import Header from '@/components/Header'
-import PostCard from '@/components/PostCard'
+import PostListItem, { PostListFrame } from '@/components/PostListItem'
+import UserActivity from '@/components/mogakco/UserActivity'
 import LoginModal from '@/components/LoginModal'
 import { getUsernameFromToken } from '@/utils/jwt'
 import Image from 'next/image'
@@ -343,6 +344,8 @@ function UserProfileContent() {
           </div>
         </div>
 
+        <UserActivity username={username} isOwnProfile={isOwnProfile} />
+
         {/* 정렬 필터 */}
         <div className="flex items-center space-x-4 mb-6">
           <span className="text-sm font-medium text-gray-700">정렬:</span>
@@ -387,10 +390,12 @@ function UserProfileContent() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
-              {posts.map((post) => (
-                <PostCard key={post.id} post={post} />
-              ))}
+            <div className="mb-8">
+              <PostListFrame>
+                {posts.map((post) => (
+                  <PostListItem key={post.id} post={post} />
+                ))}
+              </PostListFrame>
             </div>
 
             {/* 페이지네이션 */}

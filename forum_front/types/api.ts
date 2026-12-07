@@ -35,6 +35,7 @@ export interface PostListDTO {
   updateDateTime: string
   profileImageUrl?: string  // 게시물 프로필 이미지 URL
   likeCount: number
+  commentCount?: number  // 삭제되지 않은 댓글 수
   tags?: string[]  // 태그 목록
   groupId?: number  // 모임 ID
   groupName?: string  // 모임 이름
@@ -121,6 +122,8 @@ export interface User {
   email: string
   profileImageUrl?: string
   githubLink?: string
+  /** GitHub 로그인으로 확인해 연결한 계정 (없으면 null) */
+  githubLogin?: string | null
   isDeleted: boolean
   createdDate: string
   role?: 'USER' | 'ADMIN'
@@ -418,4 +421,73 @@ export interface NotificationDTO {
   relatedCommentId?: number
   isRead: boolean
   createdTime: string
+}
+
+// 모각코 일정. 시각은 한국 시간 "YYYY-MM-DDTHH:mm:ss" (시간대 없음)
+export interface SessionDTO {
+  id: number
+  groupId: number
+  groupName: string
+  title: string
+  startAt: string
+  endAt: string
+  place: string | null
+  capacity: number | null
+  participantCount: number
+  joined: boolean
+  ongoing: boolean
+}
+
+export interface CreateSessionDTO {
+  title: string
+  startAt: string
+  endAt: string
+  place?: string
+  capacity?: number
+}
+
+// 활동 기록: 목표 → 결과. sessionId가 없으면 혼자 한 활동
+export interface ActivityDTO {
+  id: number
+  username: string
+  nickname: string
+  goal: string
+  result: string | null
+  startedAt: string
+  completedAt: string | null
+  sessionId: number | null
+  sessionTitle: string | null
+  groupId: number | null
+  groupName: string | null
+}
+
+// 타임라인 한 줄. url은 앱 경로("/posts/1") 또는 GitHub 주소
+export interface TimelineItemDTO {
+  type: 'ACTIVITY' | 'POST' | 'GITHUB'
+  at: string
+  title: string
+  detail: string | null
+  url: string | null
+  groupName: string | null
+}
+
+// gitHubLogin: 프로필의 GitHub 주소에서 꺼낸 아이디(없으면 null), gitHubOk: 가져오기에 성공했는지
+export interface TimelineDTO {
+  gitHubLogin: string | null
+  gitHubOk: boolean
+  days: number
+  items: TimelineItemDTO[]
+}
+
+// 프로필(공개)의 모각코 기록
+export interface UserActivityDTO {
+  days: { date: string; count: number }[]
+  streak: number
+  recent: ActivityDTO[]
+}
+
+export interface MyActivityDTO {
+  current: ActivityDTO | null
+  days: { date: string; count: number }[]
+  streak: number
 }

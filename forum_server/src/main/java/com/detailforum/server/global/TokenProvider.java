@@ -47,6 +47,8 @@ public class TokenProvider {
         return Jwts.builder()
                 .setSubject(username)
                 .claim("typ", type)
+                // 같은 초에 두 번 로그인해도 토큰이 같지 않게 한다 (refresh_token 유니크 제약 충돌 방지).
+                .setId(java.util.UUID.randomUUID().toString())
                 .setIssuedAt(now)
                 .setExpiration(expiry)
                 .signWith(key, SignatureAlgorithm.HS256)

@@ -1,8 +1,10 @@
 package com.detailforum.server.service;
 
 import com.detailforum.server.dto.PostListDTO;
+import com.detailforum.server.entity.Comment;
 import com.detailforum.server.entity.Post;
 import com.detailforum.server.entity.Users;
+import com.detailforum.server.repository.CommentRepository;
 import com.detailforum.server.repository.PostRepository;
 import com.detailforum.server.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -25,11 +27,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PostListPagingTest {
 
     @Autowired
-    private PostService postService;
+    private PostQueryService postService;
     @Autowired
     private PostRepository postRepository;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private CommentRepository commentRepository;
 
     @AfterEach
     void clearAuthentication() {
@@ -88,6 +92,22 @@ class PostListPagingTest {
                 .email(email)
                 .emailVerified(true)
                 .build());
+    }
+
+    @Test
+    void listItemCountsOnlyCommentsThatAreNotDeleted() {
+        Users writer = saveUser("commented", "commented@example.com", "commented");
+        savePost(writer, "with comments", LocalDateTime.of(2026, 3, 1, 0, 0));
+        Post post = postRepository.findAll().stream().filter(p -> p.getTitle().equals("with comments")).findFirst().orElseThrow();
+        commentRepository.save(Comment.builder().body("one").user(writer).post(post).build());
+        commentRepository.save(Comment.builder().body("two").user(writer).post(post).build());
+        Comment deleted = commentRepository.save(Comment.builder().body("gone").user(writer).post(post).build());
+        deleted.setDeleted(true);
+        commentRepository.save(deleted);
+
+        Page<PostListDTO> page = postService.searchPosts(PageRequest.of(0, 10), "with comments", "RESENT", null);
+
+        assertThat(page.getContent()).singleElement().extracting(PostListDTO::getCommentCount).isEqualTo(2L);
     }
 
     private void savePost(Users writer, String title, LocalDateTime createdTime) {

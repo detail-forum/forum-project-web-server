@@ -8,7 +8,7 @@ import type { RootState } from '@/store/store'
 import { postApi } from '@/services/api'
 import type { PostListDTO } from '@/types/api'
 import Header from '@/components/Header'
-import PostCard from '@/components/PostCard'
+import PostListItem, { PostListFrame } from '@/components/PostListItem'
 import LoginModal from '@/components/LoginModal'
 
 export default function MyPostsPage() {
@@ -251,39 +251,34 @@ export default function MyPostsPage() {
             작성한 게시글이 없습니다.
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <PostListFrame>
             {posts.map((post) => (
-              <div key={post.id} className="relative group">
-                <PostCard post={post} />
-                <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex space-x-2 z-10">
-                  <button
-                    onClick={(e) => {
-                      e.preventDefault()
-                      e.stopPropagation()
-                      if (post.groupId) {
-                        router.push(`/social-gathering/${post.groupId}/posts/${post.id}/edit`)
-                      } else {
-                        router.push(`/posts/${post.id}/edit`)
+              <PostListItem
+                key={post.id}
+                post={post}
+                actions={
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        router.push(post.groupId ? `/social-gathering/${post.groupId}/posts/${post.id}/edit` : `/posts/${post.id}/edit`)
                       }
-                    }}
-                    className="px-3 py-1.5 bg-primary text-white rounded-lg hover:bg-secondary transition-colors text-xs shadow-lg"
-                  >
-                    수정
-                  </button>
-                  <button
-                    onClick={(e) => {
-                      e.preventDefault()
-                      e.stopPropagation()
-                      handleDelete(post.id, post.groupId, e)
-                    }}
-                    className="px-3 py-1.5 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors text-xs shadow-lg"
-                  >
-                    삭제
-                  </button>
-                </div>
-              </div>
+                      className="px-3 py-1.5 bg-primary text-white rounded-lg hover:bg-secondary transition-colors text-xs"
+                    >
+                      수정
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => handleDelete(post.id, post.groupId, e)}
+                      className="px-3 py-1.5 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors text-xs"
+                    >
+                      삭제
+                    </button>
+                  </>
+                }
+              />
             ))}
-          </div>
+          </PostListFrame>
         )}
 
         {totalPages > 1 && (

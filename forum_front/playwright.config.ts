@@ -19,6 +19,9 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
+    // 모각코 일정은 한국 시간으로 입력·비교한다. CI 파드가 UTC여도 브라우저는 서울 시간으로 둔다.
+    timezoneId: 'Asia/Seoul',
+    locale: 'ko-KR',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {

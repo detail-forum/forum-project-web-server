@@ -112,18 +112,19 @@ public class AuthService {
             throw new ApplicationUnauthorizedException("이메일 인증이 완료되지 않았습니다. 이메일을 확인해주세요.");
         }
 
-        // 4) 토큰 생성
-        String accessToken  = tokenProvider.createAccessToken(username);
-        String refreshToken = tokenProvider.createRefreshToken(username);
+        return issueTokens(user);
+    }
 
-        // 5) 신규 RT 저장
-        RefreshToken rt = RefreshToken.builder()
+    /** 확인이 끝난 사용자에게 토큰을 준다 (비밀번호 로그인과 GitHub 로그인이 같이 쓴다) */
+    @Transactional
+    public LoginResponseDTO issueTokens(Users user) {
+        String accessToken  = tokenProvider.createAccessToken(user.getUsername());
+        String refreshToken = tokenProvider.createRefreshToken(user.getUsername());
+        refreshTokenRepository.save(RefreshToken.builder()
                 .refreshToken(refreshToken)
                 .expiryDateTime(LocalDateTime.now().plusDays(7))
                 .userId(user.getId())
-                .build();
-        refreshTokenRepository.save(rt);
-
+                .build());
         return new LoginResponseDTO(accessToken, refreshToken);
     }
 

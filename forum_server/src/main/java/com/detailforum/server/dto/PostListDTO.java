@@ -20,6 +20,7 @@ public class PostListDTO {
     private LocalDateTime updateDateTime;
     private String profileImageUrl;
     private long likeCount;
+    private long commentCount;  // 삭제되지 않은 댓글 수 (답글 포함)
     private List<String> tags;
     private Long groupId;
     private String groupName;

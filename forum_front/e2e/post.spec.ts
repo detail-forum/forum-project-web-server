@@ -39,6 +39,14 @@ test('글 쓰기 → 상세(마크다운) → 댓글 → 수정 → 삭제', asy
   await page.reload()
   await expect(page.getByText(comment)).toBeVisible()
 
+  // 목록(리스트형) 줄에 댓글 수가 보인다.
+  await page.goto('/')
+  const row = page.getByRole('listitem').filter({ hasText: title })
+  await expect(row.getByTitle('댓글')).toHaveText(/1/)
+  // 방금 쓴 글이다. 서버(컨테이너는 UTC)가 시간대를 잘못 잡으면 "약 9시간 전"으로 보인다.
+  await expect(row.locator('time')).not.toContainText('시간')
+  await page.goto(`/posts/${id}`)
+
   // 수정
   await page.getByRole('article').getByRole('button', { name: '수정', exact: true }).click()
   await page.waitForURL(`/posts/${id}/edit`)

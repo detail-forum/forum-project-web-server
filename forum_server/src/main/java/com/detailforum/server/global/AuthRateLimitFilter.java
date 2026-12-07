@@ -27,6 +27,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
     private static final Rule MAIL = new Rule(5, 10 * 60_000);
     private static final Map<String, Rule> RULES = Map.of(
             "/auth/login", LOGIN,
+            "/auth/github/signup", LOGIN,
             "/auth/register", MAIL,
             "/auth/resend-verification", MAIL,
             "/auth/password-reset/request", MAIL);

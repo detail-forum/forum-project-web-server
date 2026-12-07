@@ -5,6 +5,7 @@ import Header from '@/components/Header'
 import Hero from '@/components/Hero'
 import SearchBar from '@/components/SearchBar'
 import { PostListSkeleton } from '@/components/SkeletonLoader'
+import MogakcoHome from '@/components/mogakco/MogakcoHome'
 
 // 동적 임포트로 코드 스플리팅
 const RecentPosts = lazy(() => import('@/components/RecentPosts'))
@@ -29,9 +30,11 @@ export default function Home() {
       </div>
       
       <div className={`transition-opacity duration-1000 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}>
-        <Suspense fallback={<PostListSkeleton />}>
-          <RecentPosts />
-        </Suspense>
+        <MogakcoHome onRequireLogin={() => setIsLoginModalOpen(true)}>
+          <Suspense fallback={<PostListSkeleton />}>
+            <RecentPosts />
+          </Suspense>
+        </MogakcoHome>
       </div>
 
       {isLoginModalOpen && (

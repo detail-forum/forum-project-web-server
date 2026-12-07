@@ -12,6 +12,8 @@ public interface AuthRepository extends JpaRepository<Users, Long> {
     boolean existsByUsername(String username);
     boolean existsByEmail(String email);
     boolean existsByNickname(String nickname);
+
+    Optional<Users> findByGithubIdAndIsDeletedFalse(Long githubId);
     
     /** username으로 사용자 조회 (중복 시 첫 번째 결과만 반환) */
     @Query(value = "SELECT * FROM users WHERE username = :username AND is_deleted = false ORDER BY id ASC LIMIT 1", nativeQuery = true)

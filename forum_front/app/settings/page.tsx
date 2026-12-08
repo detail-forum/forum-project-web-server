@@ -12,6 +12,9 @@ import GitHubAccount from '@/components/GitHubAccount'
 import ImageCropModal from '@/components/ImageCropModal'
 import Image from 'next/image'
 
+// GitHub로 가입했는데 GitHub 이메일을 쓸 수 없었던 계정의 자리표시 주소. 화면에는 빈 칸으로 보여 준다.
+const shownEmail = (email?: string) => (email?.endsWith('@users.noreply.github.com') ? '' : email || '')
+
 export default function SettingsPage() {
   const router = useRouter()
   const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated)
@@ -58,7 +61,7 @@ export default function SettingsPage() {
         setUser(response.data)
         setFormData({
           profileImageUrl: response.data.profileImageUrl || '',
-          email: response.data.email || '',
+          email: shownEmail(response.data.email),
           githubLink: response.data.githubLink || '',
           nickname: response.data.nickname || '',
         })
@@ -143,7 +146,7 @@ export default function SettingsPage() {
       if (formData.nickname !== user?.nickname) {
         updateData.nickname = formData.nickname
       }
-      if (formData.email !== user?.email) {
+      if (formData.email !== shownEmail(user?.email)) {
         updateData.email = formData.email
       }
       if (formData.githubLink !== user?.githubLink) {
@@ -157,7 +160,7 @@ export default function SettingsPage() {
 
       const response = await authApi.updateProfile(updateData)
       if (response.success) {
-        alert('프로필이 수정되었습니다.')
+        alert(response.message || '프로필이 수정되었습니다.')
         fetchUserInfo()
       }
     } catch (err: any) {
@@ -326,6 +329,7 @@ export default function SettingsPage() {
                 type="email"
                 id="email"
                 value={formData.email}
+                placeholder="등록된 이메일 없음 (GitHub로 가입)"
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
               />

@@ -221,12 +221,13 @@ public class AuthService {
                 .orElseThrow(() -> new ResourceNotFoundException("유저를 찾을 수 없습니다."));
     }
 
-    /** ✅ 프로필 정보 수정 */
+    /** ✅ 프로필 정보 수정. 이메일은 바로 바꾸지 않고 새 주소로 인증 메일을 보낸다. 그랬으면 true */
     @Transactional
-    public void updateProfile(UpdateProfileDTO dto) {
+    public boolean updateProfile(UpdateProfileDTO dto) {
         Users user = getCurrentUser();
-        
+
         boolean modified = false;
+        boolean emailPending = false;
         
         if (dto.getProfileImageUrl() != null) {
             String imageUrl = ProfileFields.profileImageUrl(dto.getProfileImageUrl());
@@ -242,8 +243,13 @@ public class AuthService {
                 if (authRepository.existsByEmail(email)) {
                     throw new UserAlreadyExistException("이미 사용 중인 이메일입니다.");
                 }
-                user.setEmail(email);
+                // 남의 주소로 바꿔 비밀번호 재설정 메일을 가로채거나 그 사람의 가입을 막지 못하게, 새 주소의 소유를 먼저 확인한다.
+                String token = UUID.randomUUID().toString();
+                user.setPendingEmail(email);
+                user.setEmailVerificationToken(token);
+                emailService.sendVerificationEmail(email, user.getUsername(), token);
                 modified = true;
+                emailPending = true;
             }
         }
         
@@ -269,6 +275,7 @@ public class AuthService {
         if (modified) {
             authRepository.save(user);
         }
+        return emailPending;
     }
 
     private static String storedOrNull(String value) {
@@ -309,7 +316,14 @@ public class AuthService {
         Users user = authRepository.findByEmailVerificationToken(token)
                 .orElseThrow(() -> new ResourceNotFoundException("유효하지 않은 인증 토큰입니다."));
 
-        if (user.isEmailVerified()) {
+        if (user.getPendingEmail() != null) {
+            // 설정에서 요청한 이메일 변경. 요청 뒤 그 주소로 다른 계정이 생겼을 수 있어 다시 확인한다.
+            if (authRepository.existsByEmail(user.getPendingEmail())) {
+                throw new UserAlreadyExistException("이미 사용 중인 이메일입니다.");
+            }
+            user.setEmail(user.getPendingEmail());
+            user.setPendingEmail(null);
+        } else if (user.isEmailVerified()) {
             throw new IllegalArgumentException("이미 인증된 이메일입니다.");
         }
 

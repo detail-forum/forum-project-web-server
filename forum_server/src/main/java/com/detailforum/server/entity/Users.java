@@ -60,6 +60,11 @@
         @Column(name = "email_verification_token", length = 255)
         private String emailVerificationToken;
 
+        /** 설정에서 바꾸려는 새 이메일. 새 주소로 간 인증 메일을 열어야 email로 옮겨진다. */
+        @JsonIgnore
+        @Column(name = "pending_email", length = 200)
+        private String pendingEmail;
+
         // 원문 토큰은 메일로만 나가고, DB에는 SHA-256 해시만 둔다.
         @JsonIgnore
         @Column(name = "password_reset_token_hash", length = 64)

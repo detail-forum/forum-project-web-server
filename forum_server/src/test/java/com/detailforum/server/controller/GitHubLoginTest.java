@@ -67,7 +67,7 @@ class GitHubLoginTest {
 
     @Test
     void firstTimeChoosesUsernameThenLogsInDirectly() throws Exception {
-        when(gitHub.exchange("code1")).thenReturn(new GitHubOAuth.GitHubUser(9001, "octo-first", "https://github.com/octo-first"));
+        when(gitHub.exchange("code1")).thenReturn(new GitHubOAuth.GitHubUser(9001, "octo-first", "https://github.com/octo-first", "octo-first@real.example"));
 
         MvcResult first = callback("login:s1", "s1", "code1");
         assertThat(first.getResponse().getRedirectedUrl()).isEqualTo(FRONT + "/signup/github");
@@ -87,6 +87,8 @@ class GitHubLoginTest {
         assertThat(saved.getGithubId()).isEqualTo(9001L);
         assertThat(saved.getGithubLogin()).isEqualTo("octo-first");
         assertThat(saved.isEmailVerified()).isTrue();
+        // GitHub에서 인증된 이메일을 그대로 쓴다.
+        assertThat(saved.getEmail()).isEqualTo("octo-first@real.example");
 
         // 같은 티켓으로 또 가입할 수 없다.
         assertThat(signup(ticket, "octo_second", "옥토2").getResponse().getStatus()).isEqualTo(400);
@@ -100,7 +102,7 @@ class GitHubLoginTest {
     @Test
     void forgedTicketIsRejected() throws Exception {
         String payload = java.util.Base64.getUrlEncoder().withoutPadding()
-                .encodeToString("1|someone|https://github.com/someone|9999999999".getBytes());
+                .encodeToString("1\nsomeone\nhttps://github.com/someone\n\n9999999999".getBytes());
         Cookie forged = new Cookie("gh_signup", payload + ".AAAA");
         assertThat(mvc.perform(get("/auth/github/signup-info").cookie(forged)).andReturn().getResponse().getStatus()).isEqualTo(400);
         assertThat(signup(forged, "forger", "위조").getResponse().getStatus()).isEqualTo(400);
@@ -111,7 +113,7 @@ class GitHubLoginTest {
     void linkAttachesGitHubToTheLoggedInAccountOnlyOnce() throws Exception {
         Users me = saveUser("linkme", false);
         Users other = saveUser("linkother", false);
-        when(gitHub.exchange("code2")).thenReturn(new GitHubOAuth.GitHubUser(9002, "octo-link", "https://github.com/octo-link"));
+        when(gitHub.exchange("code2")).thenReturn(new GitHubOAuth.GitHubUser(9002, "octo-link", "https://github.com/octo-link", null));
 
         String linked = callback("link:l1", "l1", "code2", me).getResponse().getRedirectedUrl();
         assertThat(linked).isEqualTo(FRONT + "/settings?github=linked");
@@ -131,11 +133,28 @@ class GitHubLoginTest {
         Users banned = saveUser("ghbanned", true);
         banned.setGithubId(9003L);
         userRepository.save(banned);
-        when(gitHub.exchange("code3")).thenReturn(new GitHubOAuth.GitHubUser(9003, "octo-banned", "https://github.com/octo-banned"));
+        when(gitHub.exchange("code3")).thenReturn(new GitHubOAuth.GitHubUser(9003, "octo-banned", "https://github.com/octo-banned", null));
 
         MvcResult res = callback("login:b1", "b1", "code3");
         assertThat(res.getResponse().getRedirectedUrl()).isEqualTo(FRONT + "/signup/github?error=suspended");
         assertThat(res.getResponse().getCookie("accessToken")).isNull();
+    }
+
+    @Test
+    void takenEmailFallsBackToPlaceholderAndIsUpgradedLater() throws Exception {
+        saveUser("emailowner", false); // emailowner@example.com 을 이미 쓰는 다른 계정
+        when(gitHub.exchange("code4")).thenReturn(new GitHubOAuth.GitHubUser(9004, "octo-mail", "https://github.com/octo-mail", "emailowner@example.com"));
+
+        Cookie ticket = callback("login:e1", "e1", "code4").getResponse().getCookie("gh_signup");
+        String info = mvc.perform(get("/auth/github/signup-info").cookie(ticket)).andReturn().getResponse().getContentAsString();
+        assertThat(info).contains("\"emailTaken\":true");
+        assertThat(signup(ticket, "octo_mail", "메일").getResponse().getStatus()).isEqualTo(200);
+        assertThat(userRepository.findByUsername("octo_mail").orElseThrow().getEmail()).isEqualTo("9004+octo-mail@users.noreply.github.com");
+
+        // 나중에 GitHub 이메일이 쓸 수 있는 주소가 되면, 다음 로그인 때 자리표시 주소를 바꾼다.
+        when(gitHub.exchange("code5")).thenReturn(new GitHubOAuth.GitHubUser(9004, "octo-mail", "https://github.com/octo-mail", "octo-mail@real.example"));
+        assertThat(callback("login:e2", "e2", "code5").getResponse().getRedirectedUrl()).isEqualTo(FRONT + "/?github=login");
+        assertThat(userRepository.findByUsername("octo_mail").orElseThrow().getEmail()).isEqualTo("octo-mail@real.example");
     }
 
     private MvcResult callback(String savedState, String state) throws Exception {

@@ -19,6 +19,13 @@ export const GITHUB_ERRORS: Record<string, string> = {
   failed: 'GitHub와 통신하지 못했습니다. 잠시 후 다시 시도해 주세요.',
 }
 
+export interface GitHubSignupInfo {
+  login: string
+  htmlUrl: string
+  email: string
+  emailTaken: boolean
+}
+
 /** GitHub 인증 화면으로 가는 주소. login: 로그인·가입, link: 지금 계정에 연결 */
 export const gitHubStartUrl = (mode: 'login' | 'link') => `${API_BASE_URL}/auth/github/start?mode=${mode}`
 
@@ -73,8 +80,9 @@ export const authApi = {
     (await apiClient.get<ApiResponse<{ enabled: boolean }>>('/auth/github/status')).data,
 
   /** 아이디 고르기 화면: 가입 중인 GitHub 계정 */
-  getGitHubSignupInfo: async (): Promise<ApiResponse<{ login: string; htmlUrl: string }>> =>
-    (await apiClient.get<ApiResponse<{ login: string; htmlUrl: string }>>('/auth/github/signup-info')).data,
+  /** email: 가입에 쓸 GitHub 이메일(없으면 ''), emailTaken: 그 이메일로 이미 가입된 다른 계정이 있음 */
+  getGitHubSignupInfo: async (): Promise<ApiResponse<GitHubSignupInfo>> =>
+    (await apiClient.get<ApiResponse<GitHubSignupInfo>>('/auth/github/signup-info')).data,
 
   gitHubSignup: async (username: string, nickname: string): Promise<ApiResponse<LoginResponse>> =>
     (await apiClient.post<ApiResponse<LoginResponse>>('/auth/github/signup', { username, nickname })).data,

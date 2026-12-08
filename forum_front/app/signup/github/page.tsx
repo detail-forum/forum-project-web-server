@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useDispatch } from 'react-redux'
 import { setCredentials } from '@/store/slices/authSlice'
-import { authApi, gitHubStartUrl, GITHUB_ERRORS } from '@/services/api'
+import { authApi, gitHubStartUrl, GITHUB_ERRORS, type GitHubSignupInfo } from '@/services/api'
 
 // 서버와 같은 규칙: 주소(/users/아이디)에 들어가므로 영문·숫자·-·_ 3~30자
 const USERNAME = /^[A-Za-z0-9_-]{3,30}$/
@@ -20,7 +20,7 @@ const suggest = (login: string) => {
 export default function GitHubSignupPage() {
   const router = useRouter()
   const dispatch = useDispatch()
-  const [gitHub, setGitHub] = useState<{ login: string; htmlUrl: string } | null>(null)
+  const [gitHub, setGitHub] = useState<GitHubSignupInfo | null>(null)
   const [username, setUsername] = useState('')
   const [nickname, setNickname] = useState('')
   const [error, setError] = useState('')
@@ -94,6 +94,16 @@ export default function GitHubSignupPage() {
               </a>{' '}
               계정으로 가입합니다. 이 사이트에서 쓸 아이디와 닉네임을 정해 주세요.
             </p>
+            {gitHub.emailTaken ? (
+              <p role="status" className="text-sm text-amber-600 bg-amber-50 rounded-lg p-3">
+                GitHub 이메일({gitHub.email})로 이미 가입된 계정이 있습니다. 그 계정이 본인 것이라면 그 계정으로 로그인한 뒤
+                설정 → GitHub 계정 연결을 쓰세요. 그대로 가입하면 이메일 없이 새 계정이 만들어집니다.
+              </p>
+            ) : (
+              <p className="text-sm text-gray-600">
+                이메일: {gitHub.email || '없음 (GitHub에 인증된 이메일이 없습니다)'}
+              </p>
+            )}
             <label className="block">
               <span className="block text-sm font-medium text-gray-700 mb-1">아이디</span>
               <input

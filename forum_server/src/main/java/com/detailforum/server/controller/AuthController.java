@@ -109,9 +109,13 @@ public class AuthController {
 
     /** 아이디 고르기 화면: 가입 티켓의 GitHub 정보 */
     @GetMapping("/github/signup-info")
-    public ResponseEntity<ApiResponse<Map<String, String>>> gitHubSignupInfo(HttpServletRequest request) {
+    public ResponseEntity<ApiResponse<Map<String, Object>>> gitHubSignupInfo(HttpServletRequest request) {
         GitHubOAuth.GitHubUser gh = gitHubAuth.ticketInfo(signupTicket(request));
-        return ResponseEntity.ok(ApiResponse.ok(Map.of("login", gh.login(), "htmlUrl", gh.htmlUrl()), "GitHub 가입 정보"));
+        // email: 가입에 쓸 GitHub 이메일(없으면 빈 값), emailTaken: 그 이메일로 이미 가입된 다른 계정이 있음
+        return ResponseEntity.ok(ApiResponse.ok(Map.of(
+                "login", gh.login(), "htmlUrl", gh.htmlUrl(),
+                "email", gh.email() == null ? "" : gh.email(),
+                "emailTaken", gh.email() != null && !gitHubAuth.emailAvailable(gh.email())), "GitHub 가입 정보"));
     }
 
     @PostMapping("/github/signup")
@@ -245,8 +249,10 @@ public class AuthController {
     /** ✅ 프로필 정보 수정 */
     @PatchMapping("/profile")
     public ResponseEntity<ApiResponse<Void>> updateProfile(@RequestBody UpdateProfileDTO dto) {
-        authService.updateProfile(dto);
-        return ResponseEntity.ok(ApiResponse.ok("프로필 수정 성공"));
+        boolean emailPending = authService.updateProfile(dto);
+        return ResponseEntity.ok(ApiResponse.ok(emailPending
+                ? "새 이메일로 인증 메일을 보냈습니다. 메일의 링크를 열면 이메일이 바뀝니다."
+                : "프로필이 수정되었습니다."));
     }
     
     /** ✅ 비밀번호 변경 */

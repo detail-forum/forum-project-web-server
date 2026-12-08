@@ -242,7 +242,7 @@ GitHub로 로그인·가입하고, 연결한 계정의 공개 활동(push·PR)�
 
 1. GitHub → Settings → Developer settings → OAuth Apps → New OAuth App
    - Homepage URL: `https://forum.rjsgud.com`
-   - Authorization callback URL: `https://forum.rjsgud.com/api/auth/github/callback`
+   - Authorization callback URL: `![alt text](image.png)`
 2. 서버 환경 변수로 넣습니다: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (선택: `GITHUB_TOKEN` 으로 조회 한도 증가)
 3. 로컬 시연(`npm run demo`)은 콜백이 `http://localhost:18081/auth/github/callback` 인 앱을 따로 만들어, 같은 이름의 환경 변수를 셸에 두고 실행합니다.
 
